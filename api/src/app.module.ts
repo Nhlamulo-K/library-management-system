@@ -5,6 +5,7 @@ import { AppService } from './app.service.js';
 import { BooksModule } from './books/books.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { GenresModule } from './genres/genres.module.js';
+import { BorrowRequestsModule } from './borrow-requests/borrow-requests.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -21,6 +22,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     BooksModule,
     AuthModule,
     GenresModule,
+    BorrowRequestsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
