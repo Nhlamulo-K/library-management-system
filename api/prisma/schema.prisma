@@ -18,26 +18,78 @@ enum Role {
   LIBRARIAN
 }
 
+enum BorrowStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  RETURNED
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
 model User {
-  id Int @id @default(autoincrement())
-  username String @unique
-  passwordHash String
-  role Role
+  id             Int             @id @default(autoincrement())
+  username       String          @unique
+  passwordHash   String
+  role           Role
+  borrowRequests BorrowRequest[]
+  bookings       Booking[]
 }
 
 model Genre {
-  id Int @id @default(autoincrement())
-  name String @unique
+  id    Int    @id @default(autoincrement())
+  name  String @unique
   books Book[]
 }
 
 model Book {
-  id Int @id @default(autoincrement())
-  title String
-  author String
-  isbn String @unique
-  totalCopies Int @default(1)
-  genreId Int
+  id          Int    @id @default(autoincrement())
+  title       String
+  author      String
+  isbn        String @unique
+  totalCopies Int    @default(1)
+  genreId     Int
 
   genre Genre @relation(fields: [genreId], references: [id])
+
+  borrowRequests BorrowRequest[]
+}
+
+model BorrowRequest {
+  id          Int           @id @default(autoincrement())
+  userId      Int
+  bookId      Int
+  requestDate DateTime      @default(now())
+  dueDate     DateTime
+  returnDate  DateTime?
+  status      BookingStatus @default(PENDING)
+  fineAmount  Float         @default(0)
+
+  user User @relation(fields: [userId], references: [id])
+  book Book @relation(fields: [bookId], references: [id])
+}
+
+model Space {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique
+  description String?
+  capacity    Int
+  bookings    Booking[]
+}
+
+model Booking {
+  id        Int           @id @default(autoincrement())
+  userId    Int
+  spaceId   Int
+  startTime DateTime
+  endTime   DateTime
+  status    BookingStatus @default(PENDING)
+  createdAt DateTime      @default(now())
+
+  user  User  @relation(fields: [userId], references: [id])
+  space Space @relation(fields: [spaceId], references: [id])
 }
