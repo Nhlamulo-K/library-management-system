@@ -1,11 +1,31 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateBorrowRequestDto } from './dto/create-borrow-request.dto.js';
 import { UpdateBorrowRequestDto } from './dto/update-borrow-request.dto.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
 export class BorrowRequestsService {
-  create(createBorrowRequestDto: CreateBorrowRequestDto) {
-    return 'This action adds a new borrowRequest';
+  constructor(private prisma: PrismaService) {}
+
+  async create(userId: number, createBorrowRequestDto: CreateBorrowRequestDto) {
+    const book = await this.prisma.book.findUnique({
+      where: {id: createBorrowRequestDto.bookId},
+    });
+
+    if (!book) {
+      throw new NotFoundException('Book not found');
+    }
+
+    const dueDate = new Date();
+    dueDate.setDate(dueDate.getDate() + 14);
+
+    return this.prisma.borrowRequest.create({
+      data: {
+        userId,
+        bookId: createBorrowRequestDto.bookId,
+        dueDate,
+      },
+    });
   }
 
   findAll() {
