@@ -1,4 +1,7 @@
-import { PartialType } from '@nestjs/mapped-types';
-import { CreateBorrowRequestDto } from './create-borrow-request.dto.js';
+import { IsEnum } from 'class-validator';
+import { BorrowStatus } from '@prisma/client';
 
-export class UpdateBorrowRequestDto extends PartialType(CreateBorrowRequestDto) {}
+export class UpdateBorrowRequestDto {
+    @IsEnum(BorrowStatus)
+    status!: BorrowStatus;
+}
