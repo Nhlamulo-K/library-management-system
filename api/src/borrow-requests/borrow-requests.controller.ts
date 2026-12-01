@@ -1,15 +1,20 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Req, UseGuards } from '@nestjs/common';
 import { BorrowRequestsService } from './borrow-requests.service.js';
 import { CreateBorrowRequestDto } from './dto/create-borrow-request.dto.js';
 import { UpdateBorrowRequestDto } from './dto/update-borrow-request.dto.js';
+import type { Request } from 'express';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 
 @Controller('borrow-requests')
 export class BorrowRequestsController {
   constructor(private readonly borrowRequestsService: BorrowRequestsService) {}
 
+  @UseGuards(JwtAuthGuard)
   @Post()
-  create(@Body() createBorrowRequestDto: CreateBorrowRequestDto) {
-    return this.borrowRequestsService.create(createBorrowRequestDto);
+  create(@Req() req: Request, @Body() createBorrowRequestDto: CreateBorrowRequestDto) {
+    const user =req.user as {sub: number}
+    
+    return this.borrowRequestsService.create(user.sub, createBorrowRequestDto);
   }
 
   @Get()
