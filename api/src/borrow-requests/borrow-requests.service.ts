@@ -1,8 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { CreateBorrowRequestDto } from './dto/create-borrow-request.dto.js';
 import { UpdateBorrowRequestDto } from './dto/update-borrow-request.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { BorrowStatus } from '@prisma/client';
+import { calculateFine } from './fine-calculator.js';
 
+const FINE_RATE_PER_DAY = 5;
 @Injectable()
 export class BorrowRequestsService {
   constructor(private prisma: PrismaService) {}
@@ -36,8 +39,41 @@ export class BorrowRequestsService {
     return `This action returns a #${id} borrowRequest`;
   }
 
-  update(id: number, updateBorrowRequestDto: UpdateBorrowRequestDto) {
-    return `This action updates a #${id} borrowRequest`;
+  async update(id: number, updateBorrowRequestDto: UpdateBorrowRequestDto) {
+    const borrowRequest = await this.prisma.borrowRequest.findUnique({
+      where: {id},
+    });
+
+    if (!borrowRequest) {
+      throw new NotFoundException('Borrow request not found')
+    }
+
+    if (updateBorrowRequestDto.status === 'RETURNED') {
+      if (borrowRequest.status !== 'APPROVED') {
+        throw new BadRequestException('Only approved borrow requests can be returned');
+      }
+      const returnDate = new Date();
+
+      const fineAmount = calculateFine(
+        borrowRequest.dueDate,
+        returnDate,
+        FINE_RATE_PER_DAY,
+      );
+
+      return this.prisma.borrowRequest.update({
+        where: {id},
+        data : {
+          status: updateBorrowRequestDto.status,
+          returnDate,
+          fineAmount,
+        },
+      });
+    }
+
+    return this.prisma.borrowRequest.update({
+      where: {id},
+      data: {status: updateBorrowRequestDto.status},
+    });
   }
 
   remove(id: number) {
