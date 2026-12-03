@@ -2,7 +2,6 @@ import { Injectable, NotFoundException, BadRequestException } from '@nestjs/comm
 import { CreateBorrowRequestDto } from './dto/create-borrow-request.dto.js';
 import { UpdateBorrowRequestDto } from './dto/update-borrow-request.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { BorrowStatus } from '@prisma/client';
 import { calculateFine } from './fine-calculator.js';
 
 const FINE_RATE_PER_DAY = 5;
@@ -32,11 +31,49 @@ export class BorrowRequestsService {
   }
 
   findAll() {
-    return `This action returns all borrowRequests`;
+    return this.prisma.borrowRequest.findMany({
+      include: {
+        book: true,
+        user:{
+          select: {
+            id: true,
+            username: true,
+            role: true,
+          },
+        },
+      },
+      orderBy: {requestDate: 'desc',},
+    });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} borrowRequest`;
+  findMy(userId: number) {
+    return this.prisma.borrowRequest.findMany({
+      where: {userId},
+      include: {book: true},
+      orderBy: {requestDate: 'desc'},
+    });
+  }
+
+  async findOne(id: number) {
+    const borrowRequest = await this.prisma.borrowRequest.findUnique({
+      where: {id},
+      include: {
+        book: true,
+        user: {
+          select: {
+            id: true,
+            username: true,
+            role: true,
+          }
+        }
+      }
+    });
+
+    if (borrowRequest === null) {
+      throw new NotFoundException('Borrow request not found');
+    }
+
+    return borrowRequest;
   }
 
   async update(id: number, updateBorrowRequestDto: UpdateBorrowRequestDto) {
@@ -76,7 +113,14 @@ export class BorrowRequestsService {
     });
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} borrowRequest`;
+  async remove(id: number) {
+    const borrowRequest = await this.prisma.borrowRequest.findUnique({
+      where: {id},
+    });
+
+    if (borrowRequest === null) {
+      throw new NotFoundException('Borrow request not found');
+    }
+    return this.prisma.borrowRequest.delete({where: {id}});
   }
 }

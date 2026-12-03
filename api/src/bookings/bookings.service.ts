@@ -1,12 +1,12 @@
 import { Injectable, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { CreateBookingto } from './dto/create-booking.dto.js';
+import { CreateBookingDto } from './dto/create-booking.dto.js';
 
 @Injectable()
 export class BookingsService {
     constructor(private prisma: PrismaService) {}
 
-    async create(userId: number, createbookingDto: CreateBookingto) {
+    async create(userId: number, createbookingDto: CreateBookingDto) {
         const startTime = new Date(createbookingDto.startTime)
         const endTime = new Date(createbookingDto.endTime)
 

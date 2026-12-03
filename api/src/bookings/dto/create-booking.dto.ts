@@ -1,6 +1,6 @@
 import { IsDateString, IsInt, Min } from "class-validator";
 
-export class CreateBookingto {
+export class CreateBookingDto {
     @IsInt()
     @Min(1)
     spaceId!: number;
