@@ -8,6 +8,7 @@ import Navbar from './components/Navbar'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import SpaceBookingPage from './pages/SpaceBookingPage'
+import MyBorrowRequests from './pages/MyBorrowRequests'
 
 function App() {
   return (
@@ -15,6 +16,7 @@ function App() {
       <Routes>
         <Route path="/" element={<><Navbar /> <HomePage/> </>} />
         <Route path="/books/:id" element={<><Navbar /> <BookDetail /> </>} />
+        <Route path='/my-borrow-requests' element={<ProtectedRoute> <> <Navbar /> <MyBorrowRequests /> </> </ProtectedRoute>} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/space-booking" element={<ProtectedRoute><><Navbar /> <SpaceBookingPage/> </> </ProtectedRoute>} />
