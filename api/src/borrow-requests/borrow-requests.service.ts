@@ -54,7 +54,7 @@ export class BorrowRequestsService {
     });
   }
 
-  async findOne(id: number) {
+  async findOne(id: number, userId: number, role: string) {
     const borrowRequest = await this.prisma.borrowRequest.findUnique({
       where: {id},
       include: {
@@ -71,6 +71,10 @@ export class BorrowRequestsService {
 
     if (borrowRequest === null) {
       throw new NotFoundException('Borrow request not found');
+    }
+
+    if (borrowRequest.userId !== userId && role !== 'LIBRARIAN') {
+      throw new NotFoundException('Borrow request not found')
     }
 
     return borrowRequest;

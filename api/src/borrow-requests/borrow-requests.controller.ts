@@ -19,14 +19,26 @@ export class BorrowRequestsController {
     return this.borrowRequestsService.create(user.sub, createBorrowRequestDto);
   }
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('LIBRARIAN')
   @Get()
   findAll() {
     return this.borrowRequestsService.findAll();
   }
 
+  @UseGuards(JwtAuthGuard)
+  @Get('my')
+  findMy(@Req() req: Request) {
+    const user = req.user as {sub: number};
+
+    return this.borrowRequestsService.findMy(user.sub);
+  }
+
+  @UseGuards(JwtAuthGuard)
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.borrowRequestsService.findOne(+id);
+  findOne(@Param('id', ParseIntPipe) id: number, @Req() req: Request) {
+    const user = req.user as {sub: number, role: string}
+    return this.borrowRequestsService.findOne(id, user.sub, user.role);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
@@ -36,8 +48,10 @@ export class BorrowRequestsController {
     return this.borrowRequestsService.update(id, updateBorrowRequestDto);
   }
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('LIBRARIAN')
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.borrowRequestsService.remove(+id);
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.borrowRequestsService.remove(id);
   }
 }
