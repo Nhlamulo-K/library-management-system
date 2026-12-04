@@ -44,4 +44,75 @@ export class BookingsService {
             }
         })
     }
+
+    findAll() {
+        return this.prisma.booking.findMany({
+            include: {
+                space: true,
+                user: {
+                    select: {
+                        id: true,
+                        username: true,
+                        role: true,
+                    }
+                }
+            },
+            orderBy: {createdAt: 'desc'}
+        });
+    }
+
+    findMy(userId: number) {
+        return this.prisma.booking.findMany({
+            where: {userId},
+            include: {space: true},
+            orderBy: {createdAt: 'desc'}
+        });
+    }
+
+    async findOne(id: number, userId: number, role: string) {
+        const booking = await this.prisma.booking.findUnique({
+            where: {id},
+            include: {
+                space: true,
+                user: {
+                    select: {
+                        id: true,
+                        username: true,
+                        role: true,
+                    }
+                }
+            }
+        });
+
+        if (booking === null) {
+            throw new NotFoundException('Booking not found')
+        }
+
+        if (booking.userId !== userId && role !== 'LIBRARIAN') {
+            throw new NotFoundException('Booking not found')
+        }
+
+        return booking;
+    }
+
+    async cancel(id: number, userId: number, role: string) {
+        const booking = await this.prisma.booking.findUnique({where: {id}});
+
+        if (booking === null) {
+            throw new NotFoundException('Booking no found')
+        }
+
+        if (booking.userId !== userId && role !== 'LIBRARIAN') {
+            throw new NotFoundException('Booking not found');
+        }
+
+        if (booking.status === 'CANCELLED') {
+            throw new BadRequestException('Booking is already cancelled');
+        }
+
+        return this.prisma.booking.update({
+            where: {id},
+            data: {status: 'CANCELLED'},
+        });
+    }
 }
