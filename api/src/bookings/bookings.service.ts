@@ -99,7 +99,7 @@ export class BookingsService {
         const booking = await this.prisma.booking.findUnique({where: {id}});
 
         if (booking === null) {
-            throw new NotFoundException('Booking no found')
+            throw new NotFoundException('Booking not found')
         }
 
         if (booking.userId !== userId && role !== 'LIBRARIAN') {
