@@ -4,7 +4,6 @@ import * as bcrypt from 'bcrypt';
 import { RegisterDto } from './dto/register.dto.js';
 import { JwtService } from '@nestjs/jwt';
 import { LoginDto } from './dto/login.dto.js';
-import { access } from 'fs';
 
 @Injectable()
 export class AuthService {
@@ -29,6 +28,31 @@ export class AuthService {
                 username: registerDto.username,
                 passwordHash: passwordHash,
                 role: "PATRON"
+            },
+            select: {
+                id: true,
+                username: true,
+                role: true
+            }
+        });
+    }
+
+    async registerLibrarian(registerDto: RegisterDto) {
+        const existingUser = await this.prisma.user.findUnique({
+            where: {username: registerDto.username}
+        });
+
+        if (existingUser) {
+            throw new ConflictException('Username already exists');
+        }
+
+        const passwordHash = await bcrypt.hash(registerDto.password, 10);
+
+        return this.prisma.user.create({
+            data: {
+                username: registerDto.username,
+                passwordHash: passwordHash,
+                role: "LIBRARIAN"
             },
             select: {
                 id: true,

@@ -12,6 +12,11 @@ export class AuthController {
     return this.authService.register(registerDto);
   }
 
+  @Post('librarian-register')
+  registerLibrarian(@Body() registerDto: RegisterDto) {
+    return this.authService.registerLibrarian(registerDto);
+  }
+
   @Post('login')
   login(@Body() loginDto: LoginDto) {
     return this.authService.login(loginDto);
