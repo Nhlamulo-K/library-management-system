@@ -6,6 +6,10 @@ import { CreateBookingDto } from './dto/create-booking.dto.js';
 export class BookingsService {
     constructor(private prisma: PrismaService) {}
 
+    findAllSpaces() {
+        return this.prisma.space.findMany({orderBy: {name: 'asc'}})
+    }
+
     async create(userId: number, createbookingDto: CreateBookingDto) {
         const startTime = new Date(createbookingDto.startTime)
         const endTime = new Date(createbookingDto.endTime)

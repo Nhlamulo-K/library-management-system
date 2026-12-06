@@ -10,6 +10,11 @@ import { RolesGuard } from '../auth/roles.guard.js';
 export class BookingsController {
   constructor(private readonly bookingsService: BookingsService) {}
 
+  @Get('/spaces')
+  findAllSpaces() {
+    return this.bookingsService.findAllSpaces();
+  }
+
   @UseGuards(JwtAuthGuard)
   @Post()
   create(@Req() req: Request, @Body() createBookingDto: CreateBookingDto) {
