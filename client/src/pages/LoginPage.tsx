@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react"
-import { useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 
 function LoginPage() {
     const [username, setUsername] =useState('')
@@ -68,6 +68,11 @@ function LoginPage() {
 
                 {error && <p>{error}</p>}
             </form>
+
+            <p>
+                Want to register as a user?{' '}
+                <Link to="/register">Librarian Registration</Link>
+            </p>
         </div>
     )
 }
