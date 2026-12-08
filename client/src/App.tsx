@@ -10,6 +10,7 @@ import RegisterPage from './pages/RegisterPage'
 import SpaceBookingPage from './pages/SpaceBookingPage'
 import MyBorrowRequests from './pages/MyBorrowRequests'
 import LibrarianRegisterPage from './pages/LibrarianRegisterPage'
+import MyBookings from './pages/MyBookings'
 
 function App() {
   return (
@@ -17,7 +18,8 @@ function App() {
       <Routes>
         <Route path="/" element={<><Navbar /> <HomePage/> </>} />
         <Route path="/books/:id" element={<><Navbar /> <BookDetail /> </>} />
-        <Route path='/my-borrow-requests' element={<ProtectedRoute> <> <Navbar /> <MyBorrowRequests /> </> </ProtectedRoute>} />
+        <Route path="/my-borrow-requests" element={<ProtectedRoute> <> <Navbar /> <MyBorrowRequests /> </> </ProtectedRoute>} />
+        <Route path="/my-bookings" element={<ProtectedRoute> <> <Navbar /> <MyBookings/> </> </ProtectedRoute>} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/librarian-register" element={<LibrarianRegisterPage />} />

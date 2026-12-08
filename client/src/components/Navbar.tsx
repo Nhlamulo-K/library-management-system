@@ -19,6 +19,8 @@ function Navbar() {
                 <Link to="/space-booking">Space Booking</Link>
                 {' | '}
                 <Link to="/my-borrow-requests">My Borrow Request</Link>
+                {' | '}
+                <Link to="/my-bookings">My Bookings</Link>
             </div>
         </nav>
     )
