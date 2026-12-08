@@ -70,7 +70,7 @@ function LibrarianRegisterPage() {
 
             <p>
                 Want to register as a user?{' '}
-                <Link to="/register">Librarian Registration</Link>
+                <Link to="/register">Patron Registration</Link>
             </p>
         </div>
     )

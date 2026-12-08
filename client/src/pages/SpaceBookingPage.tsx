@@ -40,7 +40,7 @@ function SpaceBookingPage() {
                 setLoading(false)
             }
         }
-        fetchSpaces
+        fetchSpaces()
     }, [])
 
     if (loading) {return <p>Loading available spaces...</p>}
