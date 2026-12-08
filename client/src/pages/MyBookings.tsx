@@ -16,6 +16,7 @@ function MyBookings () {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const [message, setMessage] = useState('')
+    const [cancelError, setCancelError] = useState('')
 
     useEffect(() => {
         async function fetchBookings() {
@@ -43,6 +44,40 @@ function MyBookings () {
         fetchBookings()
     }, [])
 
+    async function handleCancel(id: number) {
+        const token = localStorage.getItem('token')
+
+        if (!token) {
+            setCancelError('Please log in to cancel a booking')
+            return
+        }
+
+        try {
+            const response = await fetch(
+                `${import.meta.env.VITE_API_URL}/bookings/${id}/cancel`,
+                {
+                    method: 'PATCH',
+                    headers: {Authorization: `Bearer ${token}`},
+                }
+            )
+            if (!response.ok) {
+                const data = await response.json()
+                throw new Error(data.message || 'Could not cancel booking')
+            }
+
+            setMessage('Booking cancelled successfully!')
+
+            setBookings((currentBookings) =>
+                currentBookings.map((booking) => 
+                    booking.id === id ? {...booking, status: 'CANCELLED'} : booking
+                ) 
+            )
+        }
+        catch (err) {
+            setCancelError(err instanceof Error ? err.message : 'Something went wrong')
+        }
+    }
+
     if (loading) {return <p>Loading your bookings...</p>}
 
     if (error) {return <p>{error}</p>}
@@ -52,6 +87,9 @@ function MyBookings () {
     return (
         <div>
             <h1>My Bookings</h1>
+
+            {message && <p>{message}</p>}
+            {cancelError && <p>{cancelError}</p>}
 
             {bookings.map((booking) => (
                 <div key={booking.id}>
@@ -64,6 +102,12 @@ function MyBookings () {
                         {new Date(booking.endTime).toLocaleDateString()}
                     </p>
                     <p>Status: {booking.status}</p>
+
+                    {booking.status !== 'CANCELLED' && (
+                        <button onClick={() => handleCancel(booking.id)}>
+                            Cancel Booking
+                        </button>
+                    )}
                 </div>
             ))}
         </div>
