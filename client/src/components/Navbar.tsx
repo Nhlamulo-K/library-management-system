@@ -1,26 +1,40 @@
 import { useReadingList } from "../context/ReadingListContext"
-import { Link } from "react-router-dom"
+import { Link, NavLink } from "react-router-dom"
 
 function Navbar() {
     const {readingList} = useReadingList()
+
+    const linkStyle = ({isActive}: {isActive: boolean}) =>
+        `px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+            isActive
+                ? "bg-purple-500/15 text-purple-400"
+                : "text-gray-300 hover:bg-white/5 hover:text-white"
+        }`
+
     return (
-        <nav>
-            <h2>Library Management System</h2>
+        <nav className="border-b border-white/10 bg-[#1e2030] px-6 py-4">
+            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
 
-            <p>Reading List: {readingList.length} books</p>
+                <Link to="/" className="text-xl font-bold text-white">
+                    <span className="text-purple-400">Library</span> Management System
+                </Link>
 
-            <div>
-                <Link to="/">Home</Link>
-                {' | '}
-                <Link to="/login">Login</Link>
-                {' | '}
-                <Link to="/register">Register</Link>
-                {' | '}
-                <Link to="/space-booking">Space Booking</Link>
-                {' | '}
-                <Link to="/my-borrow-requests">My Borrow Request</Link>
-                {' | '}
-                <Link to="/my-bookings">My Bookings</Link>
+                <div className="flex items-center gap-2 rounded-lg bg-purple-500/10 px-3 py-2">
+                    <span className="text-sm text-gray-300">Reading List</span>
+                    <span className="rounded-full bg-purple-500 px-2 py-0.5 text-xs font-bold text-white">
+                        {readingList.length}
+                    </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                    <NavLink to="/" className={linkStyle}>Home</NavLink>
+                    <NavLink to="/login" className={linkStyle}>Login</NavLink>
+                    <NavLink to="/register" className={linkStyle}>Register</NavLink>
+                    <NavLink to="/space-booking" className={linkStyle}>Space Booking</NavLink>
+                    <NavLink to="/my-borrow-requests" className={linkStyle}>My Borrow Requests</NavLink>
+                    <NavLink to="/my-bookings" className={linkStyle}>My Bookings</NavLink>
+                </div>
+
             </div>
         </nav>
     )
