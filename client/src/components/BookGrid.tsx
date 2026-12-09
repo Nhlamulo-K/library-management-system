@@ -8,12 +8,12 @@ type Book = {
     isbn: string
 }
 
-type BookBridProps = {
+type BookGridProps = {
     search: string
     genreId: string
 }
 
-function BookGrid({search, genreId}: BookBridProps) {
+function BookGrid({search, genreId}: BookGridProps) {
     const [books, setBooks] = useState<Book[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
@@ -63,31 +63,59 @@ function BookGrid({search, genreId}: BookBridProps) {
     }, [search, genreId])
 
     if (loading) {
-        return <p>Loading books...</p>
+        return (
+            <div className="rounded-xl border border-white/10 bg-[#202333] p-10 text-center">
+                <p className="text-purple-400">Loading books...</p>
+            </div>
+        )
     }
 
     if (error) {
-        return <p>{error}</p>
+        return (
+            <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-6 text-center">
+                <p className="text-red-400">{error}</p>
+            </div>
+        )
     }
 
     if (books.length === 0) {
-        return <p>No books found!</p>
+        return (
+            <div className="rounded-xl border border-white/10 bg-[#202333] p-10 text-center">
+                <p className="mb-2 text-2xl">📚</p>
+                <p className="font-semibold text-white">No books found</p>
+                <p className="mt-1 text-sm text-gray-400">
+                    Try another search or select a different genre.
+                </p>
+            </div>
+        )
     }
 
     return (
         <div>
-            {books.map((book) => (
-                <BookCard key={book.id} book={book} />
-            ))}
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {books.map((book) => (
+                    <BookCard key={book.id} book={book} />
+                ))}
+            </div>
 
-            <div>
-                <button onClick={() => setPage(page-1)} disabled={page===1}>
+            <div className="mt-10 flex items-center justify-center gap-6">
+                <button
+                    onClick={() => setPage(page - 1)}
+                    disabled={page === 1}
+                    className="rounded-lg border border-white/10 bg-[#202333] px-5 py-2.5 text-sm font-semibold text-gray-200 transition hover:border-purple-400 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                >
                     Previous
                 </button>
 
-                <span>Page {page}</span>
+                <span className="text-sm font-medium text-gray-300">
+                    Page <span className="text-purple-400">{page}</span>
+                </span>
 
-                <button onClick={() => setPage(page+1)} disabled={books.length<10}>
+                <button
+                    onClick={() => setPage(page + 1)}
+                    disabled={books.length < 10}
+                    className="rounded-lg bg-purple-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-purple-500 disabled:cursor-not-allowed disabled:opacity-40"
+                >
                     Next
                 </button>
             </div>
