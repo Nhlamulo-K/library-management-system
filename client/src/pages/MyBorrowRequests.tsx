@@ -23,7 +23,7 @@ function MyBorrowRequests() {
             try {
                 const token = localStorage.getItem('token')
 
-                const response = await fetch (
+                const response = await fetch(
                     `${import.meta.env.VITE_API_URL}/borrow-requests/my`,
                     {headers: {Authorization: `Bearer ${token}`}}
                 )
@@ -46,31 +46,104 @@ function MyBorrowRequests() {
     }, [])
 
     if (loading) {
-        return <p>Loading your borrow requests...</p>
+        return (
+            <div className="min-h-screen bg-[#171923] px-6 py-12 text-center text-gray-400">
+                Loading your borrow requests...
+            </div>
+        )
     }
 
     if (error) {
-        return <p>{error}</p>
+        return (
+            <div className="min-h-screen bg-[#171923] px-6 py-12 text-center text-red-400">
+                {error}
+            </div>
+        )
     }
 
     if (requests.length === 0) {
-        return <p>You have no borrow requests yet.</p>
+        return (
+            <div className="min-h-screen bg-[#171923] px-6 py-12">
+                <div className="mx-auto max-w-7xl text-center">
+                    <h1 className="mb-4 text-3xl font-bold text-white">
+                        My Borrow Requests
+                    </h1>
+                    <p className="rounded-xl border border-white/10 bg-[#1e2030] p-8 text-gray-400">
+                        You have no borrow requests yet.
+                    </p>
+                </div>
+            </div>
+        )
     }
 
     return (
-        <div>
-            <h1>My Borrow Requests</h1>
-
-            {requests.map((request) => (
-                <div key={request.id}>
-                    <h3>{request.book.title}</h3>
-                    <p>Author: {request.book.author}</p>
-                    <p>Request Date: {new Date(request.requestDate).toLocaleDateString()}</p>
-                    <p>Due Date: {new Date(request.dueDate).toLocaleDateString()}</p>
-                    <p>Status: {request.status}</p>
-                    <p>Fine: R{request.fineAmount.toFixed(2)}</p>
+        <div className="min-h-screen bg-[#171923] px-6 py-12">
+            <div className="mx-auto max-w-7xl">
+                <div className="mb-8">
+                    <h1 className="text-3xl font-bold text-white">
+                        My Borrow Requests
+                    </h1>
+                    <p className="mt-2 text-gray-400">
+                        Keep track of your borrowed books and their due dates.
+                    </p>
                 </div>
-            ))}
+
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {requests.map((request) => (
+                        <div
+                            key={request.id}
+                            className="rounded-xl border border-white/10 bg-[#1e2030] p-6 shadow-lg transition hover:border-purple-500/40"
+                        >
+                            <div className="mb-5 flex items-start justify-between gap-3">
+                                <div>
+                                    <h3 className="text-xl font-semibold text-white">
+                                        {request.book.title}
+                                    </h3>
+                                    <p className="mt-1 text-sm text-gray-400">
+                                        By {request.book.author}
+                                    </p>
+                                </div>
+
+                                <span className="shrink-0 rounded-full bg-purple-500/15 px-3 py-1 text-xs font-semibold text-purple-400">
+                                    {request.status}
+                                </span>
+                            </div>
+
+                            <div className="space-y-3 border-t border-white/10 pt-4 text-sm">
+                                <div className="flex justify-between gap-4">
+                                    <span className="text-gray-400">Request Date</span>
+                                    <span className="text-gray-200">
+                                        {new Date(request.requestDate).toLocaleDateString()}
+                                    </span>
+                                </div>
+
+                                <div className="flex justify-between gap-4">
+                                    <span className="text-gray-400">Due Date</span>
+                                    <span className="text-gray-200">
+                                        {new Date(request.dueDate).toLocaleDateString()}
+                                    </span>
+                                </div>
+
+                                {request.returnDate && (
+                                    <div className="flex justify-between gap-4">
+                                        <span className="text-gray-400">Return Date</span>
+                                        <span className="text-gray-200">
+                                            {new Date(request.returnDate).toLocaleDateString()}
+                                        </span>
+                                    </div>
+                                )}
+
+                                <div className="flex justify-between gap-4 border-t border-white/10 pt-3">
+                                    <span className="text-gray-400">Fine</span>
+                                    <span className="font-semibold text-purple-400">
+                                        R{request.fineAmount.toFixed(2)}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
         </div>
     )
 }
