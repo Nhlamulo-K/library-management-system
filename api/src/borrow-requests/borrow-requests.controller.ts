@@ -14,9 +14,9 @@ export class BorrowRequestsController {
   @UseGuards(JwtAuthGuard)
   @Post()
   create(@Req() req: Request, @Body() createBorrowRequestDto: CreateBorrowRequestDto) {
-    const user =req.user as {sub: number}
+    const user =req.user as {userId: number}
 
-    return this.borrowRequestsService.create(user.sub, createBorrowRequestDto);
+    return this.borrowRequestsService.create(user.userId, createBorrowRequestDto);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
@@ -29,16 +29,16 @@ export class BorrowRequestsController {
   @UseGuards(JwtAuthGuard)
   @Get('my')
   findMy(@Req() req: Request) {
-    const user = req.user as {sub: number};
+    const user = req.user as {userId: number};
 
-    return this.borrowRequestsService.findMy(user.sub);
+    return this.borrowRequestsService.findMy(user.userId);
   }
 
   @UseGuards(JwtAuthGuard)
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number, @Req() req: Request) {
-    const user = req.user as {sub: number, role: string}
-    return this.borrowRequestsService.findOne(id, user.sub, user.role);
+    const user = req.user as {userId: number, role: string}
+    return this.borrowRequestsService.findOne(id, user.userId, user.role);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)

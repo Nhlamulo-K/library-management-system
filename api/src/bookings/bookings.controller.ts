@@ -18,9 +18,9 @@ export class BookingsController {
   @UseGuards(JwtAuthGuard)
   @Post()
   create(@Req() req: Request, @Body() createBookingDto: CreateBookingDto) {
-    const user = req.user as {sub: number}
+    const user = req.user as {userId: number}
 
-    return this.bookingsService.create(user.sub, createBookingDto);
+    return this.bookingsService.create(user.userId, createBookingDto);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
@@ -33,24 +33,24 @@ export class BookingsController {
   @UseGuards(JwtAuthGuard)
   @Get('my')
   findMy(@Req() req: Request) {
-    const user = req.user as {sub: number};
+    const user = req.user as {userId: number};
 
-    return this.bookingsService.findMy(user.sub);
+    return this.bookingsService.findMy(user.userId);
   }
 
   @UseGuards(JwtAuthGuard)
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number, @Req() req: Request) {
-    const user = req.user as {sub: number; role: string};
+    const user = req.user as {userId: number; role: string};
 
-    return this.bookingsService.findOne(id, user.sub, user.role);
+    return this.bookingsService.findOne(id, user.userId, user.role);
   }
 
   @UseGuards(JwtAuthGuard)
   @Patch(':id/cancel')
   cancel(@Param('id', ParseIntPipe) id: number, @Req() req: Request) {
-    const user = req.user as {sub: number; role: string};
+    const user = req.user as {userId: number; role: string};
 
-    return this.bookingsService.cancel(id, user.sub, user.role);
+    return this.bookingsService.cancel(id, user.userId, user.role);
   }
 }
