@@ -18,9 +18,21 @@ describe('AppController (e2e)', () => {
 
   it('/ (GET)', () => {
     return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
+      .get('/books')
+      .expect(200);
+  });
+
+  it('/books/1 (GET)', () => {
+    return request(app.getHttpServer())
+      .get('/books/1')
+      .expect(200);
+  });
+
+  it('/books (POST) should reject unauthenticated users', () => {
+    return request(app.getHttpServer())
+      .post('/books')
+      .send({})
+      .expect(401);
   });
 
   afterEach(async () => {
