@@ -13,6 +13,27 @@ async function main() {
         skipDuplicates: true
     });
 
+    await prisma.space.createMany({
+        data: [
+            {
+                name: "Study Room",
+                description: "Quiet space for individual or group study",
+                capacity: 4
+            },
+            {
+                name: "Meeting Room",
+                description: "Space for meetings and group discussions",
+                capacity: 10
+            },
+            {
+                name: "Computer Lab",
+                description: "Computer facilities for research and learning",
+                capacity: 20
+            }
+        ],
+        skipDuplicates: true
+    });
+
     const genres = await prisma.genre.findMany();
 
     const fantasy = genres.find(genre => genre.name === "Fantasy");
