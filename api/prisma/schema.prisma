@@ -23,12 +23,14 @@ enum BorrowStatus {
   APPROVED
   REJECTED
   RETURNED
+  CANCELLED
 }
 
 enum BookingStatus {
   PENDING
   CONFIRMED
   CANCELLED
+  REJECTED
 }
 
 model User {
