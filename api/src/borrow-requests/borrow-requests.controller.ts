@@ -48,6 +48,14 @@ export class BorrowRequestsController {
     return this.borrowRequestsService.update(id, updateBorrowRequestDto);
   }
 
+  @UseGuards(JwtAuthGuard)
+  @Patch(':id/cancel')
+  cancel(@Param('id', ParseIntPipe) id: number, @Req() req: Request) {
+    const user = req.user as {userId: number};
+
+    return this.borrowRequestsService.cancel(id, user.userId);
+  }
+
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('LIBRARIAN')
   @Delete(':id')

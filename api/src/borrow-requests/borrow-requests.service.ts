@@ -117,6 +117,23 @@ export class BorrowRequestsService {
     });
   }
 
+  async cancel(id: number, userId: number) {
+    const borrowRequest = await this.prisma.borrowRequest.findUnique({where: {id},});
+
+    if (!borrowRequest || borrowRequest.userId !== userId) {
+      throw new NotFoundException('Borrow request not found');
+    }
+
+    if (borrowRequest.status !== 'PENDING') {
+      throw new BadRequestException('Only pending borrow requests can be cancelled',)
+    }
+
+    return this.prisma.borrowRequest.update({
+      where: {id},
+      data: {status: 'CANCELLED'},
+    })
+  }
+
   async remove(id: number) {
     const borrowRequest = await this.prisma.borrowRequest.findUnique({
       where: {id},
