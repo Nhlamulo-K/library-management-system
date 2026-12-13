@@ -18,6 +18,9 @@ function MyBorrowRequests() {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
 
+    const [cancellingId, setCancellingId] = useState<number | null>(null)
+    const [actionError, setActionError] = useState('')
+
     useEffect(() => {
         async function fetchRequests() {
             try {
@@ -44,6 +47,45 @@ function MyBorrowRequests() {
         }
         fetchRequests()
     }, [])
+
+    async function handleCancel(id: number) {
+        if (!window.confirm('Are you sure you want to cancel this borrow reequest?')) {
+            return
+        }
+
+        try {
+            setCancellingId(id)
+            setActionError('')
+
+            const token = localStorage.getItem('token')
+
+            const response = await fetch(
+                `${import.meta.env.VITE_API_URL}/borrow-requests/${id}/cancel`,
+                {
+                    method: 'PATCH',
+                    headers: {Authorization: `Bearer ${token}`},
+                }
+            )
+
+            if (!response.ok) {
+                throw new Error('Could not cancel borrow request')
+            }
+
+            setRequests( previous =>
+                previous.map(request =>
+                    request.id === id
+                        ? {...request, status: 'CANCELLED'}
+                        : request
+                )
+            )
+        }
+        catch {
+            setActionError('Could not cancel the borrow request. Please try again.')
+        }
+        finally {
+            setCancellingId(null)
+        }
+    }
 
     if (loading) {
         return (
@@ -86,6 +128,7 @@ function MyBorrowRequests() {
                     <p className="mt-2 text-gray-400">
                         Keep track of your borrowed books and their due dates.
                     </p>
+                    {actionError &&(<p className="mt-3 text-sm text-red-400">{actionError}</p>)}
                 </div>
 
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -139,6 +182,16 @@ function MyBorrowRequests() {
                                         R{request.fineAmount.toFixed(2)}
                                     </span>
                                 </div>
+
+                                {request.status === 'PENDING' && (
+                                    <button
+                                        onClick={() => handleCancel(request.id)}
+                                        disabled={cancellingId === request.id}
+                                        className="mt-5 w-full rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm font-semibold text-red-300 transition hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                        {cancellingId === request.id ? 'Cancelling...' : 'Cancel Request'}
+                                    </button>
+                                )}
                             </div>
                         </div>
                     ))}
