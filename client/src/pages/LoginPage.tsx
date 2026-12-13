@@ -31,6 +31,8 @@ function LoginPage() {
             }
 
             localStorage.setItem('token', data.access_token)
+            localStorage.setItem('role', data.role)
+            
             navigate('/')
         }
         catch (error) {
