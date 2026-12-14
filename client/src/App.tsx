@@ -25,8 +25,7 @@ function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/librarian-register" element={<LibrarianRegisterPage />} />
         <Route path="/space-booking" element={<ProtectedRoute><><Navbar /> <SpaceBookingPage/> </> </ProtectedRoute>} />
-        <Route
-    path="/all-borrow-requests" element={<ProtectedRoute requiredRole="LIBRARIAN"> <> <Navbar /> <AllBorrowRequests /> </> </ProtectedRoute>}/>
+        <Route path="/all-borrow-requests" element={<ProtectedRoute requiredRole="LIBRARIAN"> <> <Navbar /> <AllBorrowRequests /> </> </ProtectedRoute>}/>
       </Routes>
     </ReadingListProvider>
   )

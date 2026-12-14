@@ -3,6 +3,8 @@ import { Link, NavLink } from "react-router-dom"
 
 function Navbar() {
     const {readingList} = useReadingList()
+    const role = localStorage.getItem('role')
+    const token = localStorage.getItem('token')
 
     const linkStyle = ({isActive}: {isActive: boolean}) =>
         `px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
@@ -33,6 +35,11 @@ function Navbar() {
                     <NavLink to="/space-booking" className={linkStyle}>Space Booking</NavLink>
                     <NavLink to="/my-borrow-requests" className={linkStyle}>My Borrow Requests</NavLink>
                     <NavLink to="/my-bookings" className={linkStyle}>My Bookings</NavLink>
+                    {token && role === 'LIBRARIAN' && (
+                        <NavLink to="/all-borrow-requests" className={linkStyle}>
+                            All Borrow Requests
+                        </NavLink>
+                    )}
                 </div>
 
             </div>
