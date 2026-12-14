@@ -79,7 +79,7 @@ export class BorrowRequestsService {
 
     return borrowRequest;
   }
-
+  
   async update(id: number, updateBorrowRequestDto: UpdateBorrowRequestDto) {
     const borrowRequest = await this.prisma.borrowRequest.findUnique({
       where: {id},
@@ -89,7 +89,19 @@ export class BorrowRequestsService {
       throw new NotFoundException('Borrow request not found')
     }
 
-    if (updateBorrowRequestDto.status === 'RETURNED') {
+    const newStatus = updateBorrowRequestDto.status;
+
+    if (borrowRequest.status !== 'PENDING' && borrowRequest.status !== 'APPROVED') {
+      throw new BadRequestException('This borrow request can no longer be updated');
+    }
+
+    if (newStatus === 'APPROVED' || newStatus === 'REJECTED') {
+      if (borrowRequest.status !== 'PENDING') {
+        throw new BadRequestException('Only pending requests can be approved or rejected');
+      }
+    }
+
+    if (newStatus === 'RETURNED') {
       if (borrowRequest.status !== 'APPROVED') {
         throw new BadRequestException('Only approved borrow requests can be returned');
       }
@@ -103,17 +115,21 @@ export class BorrowRequestsService {
 
       return this.prisma.borrowRequest.update({
         where: {id},
-        data : {
-          status: updateBorrowRequestDto.status,
+        data: {
+          status: newStatus,
           returnDate,
           fineAmount,
         },
       });
     }
 
+    if (newStatus !== 'APPROVED' && newStatus !== 'REJECTED') {
+      throw new BadRequestException('Invalid borrow request status change');
+    }
+
     return this.prisma.borrowRequest.update({
       where: {id},
-      data: {status: updateBorrowRequestDto.status},
+      data: {status: newStatus},
     });
   }
 
