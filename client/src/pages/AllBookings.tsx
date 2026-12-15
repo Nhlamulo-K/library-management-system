@@ -62,7 +62,9 @@ function AllBookings() {
                     body: JSON.stringify({status})
                 }
             )
-            if (!response.ok) {throw new Error('Could not update booking')}
+            if (!response.ok) {
+                const data = await response.json()
+                throw new Error(data.message || 'Could not update booking')}
 
             const updatedBooking = await response.json()
 
@@ -74,7 +76,7 @@ function AllBookings() {
                 )
             )
         }
-        catch {setActionError('Could not update the booking. Please try again.')}
+        catch (err) {setActionError(err instanceof Error ? err.message : 'Could not update the booking. Please try again.')}
         finally {setUpdatingId(null)}
     }
     if (loading) {

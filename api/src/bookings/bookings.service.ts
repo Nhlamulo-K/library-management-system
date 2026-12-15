@@ -30,7 +30,7 @@ export class BookingsService {
         const conflictBooking = await this.prisma.booking.findFirst({
             where: {
                 spaceId: createbookingDto.spaceId,
-                status: {not: 'CANCELLED'},
+                status: {notIn: ['CANCELLED', 'REJECTED']},
                 startTime: {lt: endTime},
                 endTime: {gt: startTime},
             }

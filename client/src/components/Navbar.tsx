@@ -35,11 +35,8 @@ function Navbar() {
                     <NavLink to="/space-booking" className={linkStyle}>Space Booking</NavLink>
                     <NavLink to="/my-borrow-requests" className={linkStyle}>My Borrow Requests</NavLink>
                     <NavLink to="/my-bookings" className={linkStyle}>My Bookings</NavLink>
-                    {token && role === 'LIBRARIAN' && (
-                        <NavLink to="/all-borrow-requests" className={linkStyle}>
-                            All Borrow Requests
-                        </NavLink>
-                    )}
+                    {token && role === 'LIBRARIAN' && (<NavLink to="/all-borrow-requests" className={linkStyle}>All Borrow Requests</NavLink>)}
+                    {token && role === 'LIBRARIAN' && (<NavLink to="/all-bookings" className={linkStyle}>All Bookings</NavLink>)}
                 </div>
 
             </div>

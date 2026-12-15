@@ -12,6 +12,7 @@ import MyBorrowRequests from './pages/MyBorrowRequests'
 import LibrarianRegisterPage from './pages/LibrarianRegisterPage'
 import MyBookings from './pages/MyBookings'
 import AllBorrowRequests from './pages/AllBorrowRequests'
+import AllBookings from './pages/AllBookings'
 
 function App() {
   return (
@@ -26,6 +27,7 @@ function App() {
         <Route path="/librarian-register" element={<LibrarianRegisterPage />} />
         <Route path="/space-booking" element={<ProtectedRoute><><Navbar /> <SpaceBookingPage/> </> </ProtectedRoute>} />
         <Route path="/all-borrow-requests" element={<ProtectedRoute requiredRole="LIBRARIAN"> <> <Navbar /> <AllBorrowRequests /> </> </ProtectedRoute>}/>
+        <Route path="/all-bookings" element={<ProtectedRoute requiredRole="LIBRARIAN"> <> <Navbar /> <AllBookings /> </> </ProtectedRoute>}/>
       </Routes>
     </ReadingListProvider>
   )
