@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateBookingDto } from './dto/create-booking.dto.js';
+import { UpdateBookingDto } from './dto/update-booking.dto.js';
 
 @Injectable()
 export class BookingsService {
@@ -97,6 +98,23 @@ export class BookingsService {
         }
 
         return booking;
+    }
+
+    async update(id: number, updateBookingDto: UpdateBookingDto) {
+        const booking = await this.prisma.booking.findUnique({where: {id}});
+
+        if (!booking) {throw new NotFoundException('Booking not found');}
+
+        if (booking.status !== 'PENDING') {throw new BadRequestException('Only pending bookings can be updated');}
+
+        if (updateBookingDto.status !== 'CONFIRMED' && updateBookingDto.status !== 'REJECTED') {
+            throw new BadRequestException('Invalid booking status change');
+        }
+
+        return this.prisma.booking.update({
+            where: {id},
+            data: {status: updateBookingDto.status},
+        });
     }
 
     async cancel(id: number, userId: number, role: string) {

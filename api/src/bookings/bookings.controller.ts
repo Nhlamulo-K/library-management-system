@@ -2,6 +2,7 @@ import { Controller, Body, Post, Req, UseGuards, Get, Patch, Param, ParseIntPipe
 import { BookingsService } from './bookings.service.js';
 import type { Request } from 'express';
 import { CreateBookingDto } from './dto/create-booking.dto.js';
+import { UpdateBookingDto } from './dto/update-booking.dto.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
 import { RolesGuard } from '../auth/roles.guard.js';
@@ -28,6 +29,13 @@ export class BookingsController {
   @Get()
   findAll() {
     return this.bookingsService.findAll();
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('LIBRARIAN')
+  @Patch(':id')
+  update(@Param('id', ParseIntPipe) id: number, @Body() updateBookingDto: UpdateBookingDto) {
+    return this.bookingsService.update(id, updateBookingDto);
   }
 
   @UseGuards(JwtAuthGuard)
