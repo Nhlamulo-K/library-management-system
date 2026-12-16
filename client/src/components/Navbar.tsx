@@ -1,10 +1,18 @@
 import { useReadingList } from "../context/ReadingListContext"
-import { Link, NavLink } from "react-router-dom"
+import { Link, NavLink, useNavigate } from "react-router-dom"
 
 function Navbar() {
     const {readingList} = useReadingList()
     const role = localStorage.getItem('role')
     const token = localStorage.getItem('token')
+    const navigate = useNavigate()
+
+    function handleLogout() {
+        localStorage.removeItem('token')
+        localStorage.removeItem('role')
+
+        navigate('/login')
+    }
 
     const linkStyle = ({isActive}: {isActive: boolean}) =>
         `px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
@@ -30,13 +38,24 @@ function Navbar() {
 
                 <div className="flex flex-wrap items-center gap-2">
                     <NavLink to="/" className={linkStyle}>Home</NavLink>
-                    <NavLink to="/login" className={linkStyle}>Login</NavLink>
-                    <NavLink to="/register" className={linkStyle}>Register</NavLink>
                     <NavLink to="/space-booking" className={linkStyle}>Space Booking</NavLink>
                     <NavLink to="/my-borrow-requests" className={linkStyle}>My Borrow Requests</NavLink>
                     <NavLink to="/my-bookings" className={linkStyle}>My Bookings</NavLink>
                     {token && role === 'LIBRARIAN' && (<NavLink to="/all-borrow-requests" className={linkStyle}>All Borrow Requests</NavLink>)}
                     {token && role === 'LIBRARIAN' && (<NavLink to="/all-bookings" className={linkStyle}>All Bookings</NavLink>)}
+                    {token ? (
+                        <button
+                            onClick={handleLogout}
+                            className="rounded-lg px-3 py-2 text-sm font-medium text-red-400 transition-colors hover:bg-red-500/10 hover:text-red-300"
+                        >
+                            Logout
+                        </button>
+                    ) : (
+                        <>
+                            <NavLink to="/login" className={linkStyle}>Login</NavLink>
+                            <NavLink to="/register" className={linkStyle}>Register</NavLink>
+                        </>
+                    )}
                 </div>
 
             </div>
